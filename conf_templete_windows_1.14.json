@@ -66,8 +66,7 @@
     },
     "http_clients": [
         {
-            "tag": "rule-set-download",
-            "detour": "direct-out"
+            "tag": "rule-set-download"
         }
     ],
     "inbounds": [
