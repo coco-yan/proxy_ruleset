@@ -6,14 +6,14 @@
     "dns": {
         "servers": [
             {
-                "tag": "google",
                 "type": "tls",
+                "tag": "proxy-dns",
                 "server": "8.8.8.8",
                 "detour": "节点选择"
             },
             {
-                "tag": "default-dns",
                 "type": "https",
+                "tag": "direct-dns",
                 "server": "223.5.5.5"
             }
         ],
@@ -21,26 +21,26 @@
             {
                 "clash_mode": "direct",
                 "action": "route",
-                "server": "default-dns"
+                "server": "direct-dns"
             },
             {
                 "clash_mode": "global",
                 "action": "route",
-                "server": "google"
+                "server": "proxy-dns"
             },
             {
                 "rule_set": [
                     "geosite-geolocation-cn",
-                    "site_defined"
+                    "site_addition"
                 ],
                 "action": "route",
-                "server": "default-dns"
+                "server": "direct-dns"
             },
             {
                 "rule_set": "geosite-geolocation-!cn",
                 "invert": true,
                 "action": "evaluate",
-                "server": "default-dns"
+                "server": "direct-dns"
             },
             {
                 "match_response": true,
@@ -48,15 +48,12 @@
                 "action": "respond"
             },
             {
-                "ip_version": 6,
+                "query_type": "AAAA",
                 "action": "predefined",
                 "rcode": "NOERROR"
-            },
-            {
-                "action": "route",
-                "server": "google"
             }
-        ]
+        ],
+        "final": "proxy-dns"
     },
     "http_clients": [
         {
@@ -70,12 +67,12 @@
             "tag": "tun-in",
             "address": [
                 "172.19.0.1/30",
-                "2001:0470:f9da:fdfa::1/64"
+                "fdfe:dcba:9876::1/126"
             ],
             "mtu": 9000,
+            "dns_mode": "hijack",
             "auto_route": true,
             "auto_redirect": true,
-            "strict_route": false,
             "route_exclude_address_set": [
                 "ip_private",
                 "geoip-cn"
@@ -102,11 +99,11 @@
             "tag": "节点选择",
             "type": "selector",
             "outbounds": [
-                "🇭🇰 香港自动",
-                "🇭🇰 香港节点",
-                "🇨🇳 台湾节点",
-                "🇺🇸 美国节点",
-                "🇸🇬 新加坡节点",
+                "🇭🇰 HongKong",
+                "🇹🇼 TaiWan",
+                "🇺🇸 America",
+                "🇸🇬 Singapore",
+                "🇯🇵 Japan",
                 "手动切换",
                 "direct-out"
             ]
@@ -115,16 +112,17 @@
             "tag": "手动切换",
             "type": "selector",
             "outbounds": [
-                "🇨🇳 台湾节点",
-                "🇺🇸 美国节点",
-                "🇸🇬 新加坡节点",
+                "🇹🇼 TaiWan",
+                "🇺🇸 America",
+                "🇸🇬 Singapore",
+                "🇯🇵 Japan",
                 "{all}"
             ],
             "filter": [
                 {
                     "action": "exclude",
                     "keywords": [
-                        "官网|异常|剩余|到期|时间|有效"
+                        "官网|异常|剩余|到期|过期|时间|有效|Expire"
                     ]
                 }
             ]
@@ -155,15 +153,16 @@
             ]
         },
         {
-            "tag": "🇬 Google",
+            "tag": "🔍 Google",
             "type": "selector",
             "outbounds": [
                 "节点选择",
                 "手动切换",
-                "🇭🇰 香港节点",
-                "🇨🇳 台湾节点",
-                "🇺🇸 美国节点",
-                "🇸🇬 新加坡节点"
+                "🇭🇰 HongKong",
+                "🇹🇼 TaiWan",
+                "🇺🇸 America",
+                "🇸🇬 Singapore",
+                "🇯🇵 Japan"
             ]
         },
         {
@@ -176,24 +175,7 @@
             ]
         },
         {
-            "tag": "🇭🇰 香港自动",
-            "type": "urltest",
-            "outbounds": [
-                "{all}"
-            ],
-            "filter": [
-                {
-                    "action": "include",
-                    "keywords": [
-                        "🇭🇰|HK|hk|香港|港|HongKong"
-                    ]
-                }
-            ],
-            "interval": "10m",
-            "tolerance": 50
-        },
-        {
-            "tag": "🇭🇰 香港节点",
+            "tag": "🇭🇰 HongKong",
             "type": "selector",
             "outbounds": [
                 "{all}"
@@ -208,7 +190,7 @@
             ]
         },
         {
-            "tag": "🇨🇳 台湾节点",
+            "tag": "🇹🇼 TaiWan",
             "type": "selector",
             "outbounds": [
                 "{all}"
@@ -217,13 +199,13 @@
                 {
                     "action": "include",
                     "keywords": [
-                        "🇨🇳|CN|cn|TW|tw|台湾|台|Taiwan"
+                        "🇹🇼|TW|tw|台湾|臺灣|台|Taiwan"
                     ]
                 }
             ]
         },
         {
-            "tag": "🇺🇸 美国节点",
+            "tag": "🇺🇸 America",
             "type": "selector",
             "outbounds": [
                 "{all}"
@@ -238,7 +220,7 @@
             ]
         },
         {
-            "tag": "🇸🇬 新加坡节点",
+            "tag": "🇸🇬 Singapore",
             "type": "selector",
             "outbounds": [
                 "{all}"
@@ -247,42 +229,41 @@
                 {
                     "action": "include",
                     "keywords": [
-                        "🇸🇬|SG|新加坡|坡|狮城|Singapore"
+                        "🇸🇬|SG|sg|新加坡|坡|狮城|Singapore"
+                    ]
+                }
+            ]
+        },
+        {
+            "tag": "🇯🇵 Japan",
+            "type": "selector",
+            "outbounds": [
+                "{all}"
+            ],
+            "filter": [
+                {
+                    "action": "include",
+                    "keywords": [
+                        "🇯🇵|JP|jp|日本|日|Japan"
                     ]
                 }
             ]
         }
     ],
     "route": {
+        "auto_detect_interface": true,
         "default_http_client": "rule-set-download",
         "default_domain_resolver": {
-            "server": "default-dns"
+            "server": "direct-dns"
         },
+        "final": "🐟 漏网之鱼",
         "rules": [
             {
-                "action": "sniff",
-                "sniffer": [
-                    "http",
-                    "tls",
-                    "quic",
-                    "dns"
-                ]
-            },
-            {
-                "type": "logical",
-                "mode": "or",
-                "rules": [
-                    {
-                        "protocol": "dns"
-                    },
-                    {
-                        "port": 53
-                    }
-                ],
-                "action": "hijack-dns"
+                "action": "sniff"
             },
             {
                 "ip_is_private": true,
+                "action": "route",
                 "outbound": "direct-out"
             },
             {
@@ -301,17 +282,20 @@
             },
             {
                 "clash_mode": "direct",
+                "action": "route",
                 "outbound": "direct-out"
             },
             {
                 "clash_mode": "global",
+                "action": "route",
                 "outbound": "GLOBAL"
             },
             {
                 "rule_set": [
-                    "copilot",
+                    "edge_copilot",
                     "geosite-chat"
                 ],
+                "action": "route",
                 "outbound": "💬 AI"
             },
             {
@@ -319,10 +303,12 @@
                     "geosite-apple",
                     "geoip-apple"
                 ],
+                "action": "route",
                 "outbound": "🍎 Apple"
             },
             {
                 "rule_set": "geosite-microsoft",
+                "action": "route",
                 "outbound": "🪟 Microsoft"
             },
             {
@@ -330,13 +316,15 @@
                     "geosite-google",
                     "geoip-google"
                 ],
-                "outbound": "🇬 Google"
+                "action": "route",
+                "outbound": "🔍 Google"
             },
             {
                 "rule_set": [
                     "geosite-geolocation-cn",
-                    "site_defined"
+                    "site_addition"
                 ],
+                "action": "route",
                 "outbound": "direct-out"
             },
             {
@@ -351,99 +339,68 @@
                         "invert": true
                     }
                 ],
+                "action": "route",
                 "outbound": "direct-out"
             },
             {
-                "rule_set": "ip_defined",
+                "rule_set": "ip_addition",
+                "action": "route",
                 "outbound": "direct-out"
             }
         ],
-        "auto_detect_interface": true,
-        "final": "🐟 漏网之鱼",
         "rule_set": [
             {
                 "type": "remote",
-                "tag": "geosite-geolocation-cn",
-                "format": "binary",
-                "url": "https://testingcf.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-geolocation-cn.srs"
-            },
-            {
-                "type": "remote",
-                "tag": "geosite-geolocation-!cn",
-                "format": "binary",
-                "url": "https://testingcf.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-geolocation-!cn.srs"
+                "tag": [
+                    "geosite-geolocation-cn",
+                    "geosite-geolocation-!cn"
+                ],
+                "url": "https://testingcf.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/{tag}.srs"
             },
             {
                 "type": "remote",
                 "tag": "geoip-cn",
-                "format": "binary",
                 "url": "https://testingcf.jsdelivr.net/gh/SagerNet/sing-geoip@rule-set/geoip-cn.srs"
             },
             {
-                "tag": "site_defined",
                 "type": "remote",
-                "format": "binary",
-                "url": "https://testingcf.jsdelivr.net/gh/coco-yan/proxy_ruleset@main/rule/site_addition.srs"
+                "tag": [
+                    "site_addition",
+                    "ip_addition",
+                    "ip_private",
+                    "edge_copilot"
+                ],
+                "url": "https://testingcf.jsdelivr.net/gh/coco-yan/proxy_ruleset@main/rule/{tag}.srs"
             },
             {
-                "tag": "ip_defined",
                 "type": "remote",
-                "format": "binary",
-                "url": "https://testingcf.jsdelivr.net/gh/coco-yan/proxy_ruleset@main/rule/ip_addition.srs"
-            },
-            {
-                "tag": "ip_private",
-                "type": "remote",
-                "format": "binary",
-                "url": "https://testingcf.jsdelivr.net/gh/coco-yan/proxy_ruleset@main/rule/ip_private.srs"
-            },
-            {
                 "tag": "geosite-chat",
-                "type": "remote",
-                "format": "binary",
                 "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/category-ai-chat-!cn.srs"
             },
             {
-                "tag": "copilot",
                 "type": "remote",
-                "format": "binary",
-                "url": "https://testingcf.jsdelivr.net/gh/coco-yan/proxy_ruleset@main/rule/edge_copilot.srs"
-            },
-            {
                 "tag": "geosite-google",
-                "type": "remote",
-                "format": "binary",
                 "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo-lite/geosite/google.srs"
             },
             {
-                "tag": "geoip-google",
                 "type": "remote",
-                "format": "binary",
+                "tag": "geoip-google",
                 "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo-lite/geoip/google.srs"
             },
             {
-                "tag": "geosite-microsoft",
                 "type": "remote",
-                "format": "binary",
+                "tag": "geosite-microsoft",
                 "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo-lite/geosite/microsoft.srs"
             },
             {
-                "tag": "geosite-apple",
                 "type": "remote",
-                "format": "binary",
+                "tag": "geosite-apple",
                 "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo-lite/geosite/apple.srs"
             },
             {
+                "type": "remote",
                 "tag": "geoip-apple",
-                "type": "remote",
-                "format": "binary",
                 "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo-lite/geoip/apple.srs"
-            },
-            {
-                "tag": "geosite-cn",
-                "type": "remote",
-                "format": "binary",
-                "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo-lite/geosite/cn.srs"
             }
         ]
     },
@@ -454,9 +411,9 @@
         },
         "clash_api": {
             "external_controller": "0.0.0.0:9090",
+            "external_ui": "/etc/sing-box/ui",
             "external_ui_download_url": "https://gh-proxy.com/https://github.com/Zephyruso/zashboard/releases/latest/download/dist.zip",
             "external_ui_download_detour": "direct-out",
-            "external_ui": "/etc/sing-box/ui",
             "default_mode": "rule"
         }
     }
