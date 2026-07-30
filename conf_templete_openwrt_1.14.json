@@ -57,8 +57,7 @@
     },
     "http_clients": [
         {
-            "tag": "rule-set-download",
-            "detour": "direct-out"
+            "tag": "rule-set-download"
         }
     ],
     "inbounds": [
@@ -404,17 +403,24 @@
             }
         ]
     },
+    "services": [
+        {
+            "type": "api",
+            "listen": "0.0.0.0",
+            "listen_port": 9090,
+            "secret": "shuhan",
+            "dashboard": {
+                "enabled": true,
+                "path": "/etc/sing-box/ui",
+                "download_url": "https://gh-proxy.com/https://github.com/Zephyruso/zashboard/releases/latest/download/dist.zip",
+                "http_client": "rule-set-download"
+            }
+        }
+    ],
     "experimental": {
         "cache_file": {
             "enabled": true,
             "path": "/etc/sing-box/cache.db"
-        },
-        "clash_api": {
-            "external_controller": "0.0.0.0:9090",
-            "external_ui": "/etc/sing-box/ui",
-            "external_ui_download_url": "https://gh-proxy.com/https://github.com/Zephyruso/zashboard/releases/latest/download/dist.zip",
-            "external_ui_download_detour": "direct-out",
-            "default_mode": "rule"
         }
     }
 }
