@@ -31,6 +31,12 @@
             },
             {
                 "clash_mode": "global",
+                "query_type": "AAAA",
+                "action": "predefined",
+                "rcode": "NOERROR"
+            },
+            {
+                "clash_mode": "global",
                 "action": "route",
                 "server": "proxy-dns"
             },
@@ -75,9 +81,9 @@
                 "fdfe:dcba:9876::1/126"
             ],
             "mtu": 9000,
+            "dns_mode": "hijack",
             "auto_route": true,
-            "strict_route": true,
-            "dns_mode": "hijack"
+            "strict_route": true
         }
     ],
     "outbounds": [
@@ -122,7 +128,7 @@
                 {
                     "action": "exclude",
                     "keywords": [
-                        "官网|异常|剩余|到期|过期|时间|有效|Traffic|Expire|Official|Website"
+                        "官网|异常|剩余|到期|过期|时间|有效|Expire"
                     ]
                 }
             ]
@@ -411,7 +417,8 @@
             "external_controller": "127.0.0.1:9090",
             "external_ui": "ui",
             "external_ui_download_url": "https://gh-proxy.com/https://github.com/Zephyruso/zashboard/releases/latest/download/dist.zip",
-            "external_ui_download_detour": "direct-out"
+            "external_ui_download_detour": "direct-out",
+            "default_mode": "rule"
         }
     }
 }
