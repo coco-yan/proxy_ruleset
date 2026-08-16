@@ -257,20 +257,6 @@
                 "outbound": "direct-out"
             },
             {
-                "type": "logical",
-                "mode": "and",
-                "rules": [
-                    {
-                        "rule_set": "geoip-cn"
-                    },
-                    {
-                        "rule_set": "geosite-geolocation-!cn",
-                        "invert": true
-                    }
-                ],
-                "outbound": "direct-out"
-            },
-            {
                 "rule_set": "ip_defined",
                 "outbound": "direct-out"
             }
