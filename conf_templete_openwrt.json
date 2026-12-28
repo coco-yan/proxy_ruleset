@@ -1,0 +1,245 @@
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json",
+  "log": {
+    "level": "warn",
+    "timestamp": true
+  },
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "tag": "proxy-dns",
+        "server": "8.8.8.8",
+        "detour": "节点选择"
+      },
+      {
+        "type": "https",
+        "tag": "direct-dns",
+        "server": "223.5.5.5"
+      }
+    ],
+    "rules": [
+      {
+        "clash_mode": "direct",
+        "action": "route",
+        "server": "direct-dns"
+      },
+      {
+        "query_type": [
+          "HTTPS",
+          "SVCB"
+        ],
+        "action": "predefined",
+        "rcode": "NOERROR"
+      },
+      {
+        "clash_mode": "global",
+        "query_type": "AAAA",
+        "action": "predefined",
+        "rcode": "NOERROR"
+      },
+      {
+        "clash_mode": "global",
+        "action": "route",
+        "server": "proxy-dns"
+      },
+      {
+        "rule_set": [
+          "geosite-geolocation-cn",
+          "site_addition"
+        ],
+        "action": "route",
+        "server": "direct-dns"
+      },
+      {
+        "rule_set": "geosite-geolocation-!cn",
+        "invert": true,
+        "action": "evaluate",
+        "server": "direct-dns"
+      },
+      {
+        "match_response": true,
+        "rule_set": "geoip-cn",
+        "action": "respond"
+      },
+      {
+        "query_type": "AAAA",
+        "action": "predefined",
+        "rcode": "NOERROR"
+      }
+    ],
+    "final": "proxy-dns",
+    "cache_capacity": 4096,
+    "optimistic": {
+      "enabled": true,
+      "timeout": "12h"
+    }
+  },
+  "http_clients": [
+    {
+      "tag": "rule-set-download"
+    }
+  ],
+  "inbounds": [
+    {
+      "type": "tun",
+      "tag": "tun-in",
+      "address": [
+        "172.19.0.1/30",
+        "fdfe:dcba:9876::1/126"
+      ],
+      "dns_mode": "hijack",
+      "auto_route": true,
+      "auto_redirect": true,
+      "strict_route": false
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "direct",
+      "tag": "direct-out"
+    },
+    {
+      "type": "selector",
+      "tag": "GLOBAL",
+      "outbounds": [
+        "direct-out",
+        "节点选择",
+        "手动切换"
+      ],
+      "default": "手动切换"
+    },
+    {
+      "tag": "节点选择",
+      "type": "selector",
+      "outbounds": [
+        "🇺🇸 America",
+        "手动切换",
+        "direct-out"
+      ]
+    },
+    {
+      "tag": "手动切换",
+      "type": "selector",
+      "outbounds": [
+        "🇺🇸 America",
+        "{all}"
+      ]
+    },
+    {
+      "tag": "🐟 漏网之鱼",
+      "type": "selector",
+      "outbounds": [
+        "节点选择",
+        "手动切换",
+        "direct-out"
+      ]
+    }
+  ],
+  "route": {
+    "auto_detect_interface": true,
+    "default_http_client": "rule-set-download",
+    "default_domain_resolver": {
+      "server": "direct-dns"
+    },
+    "final": "🐟 漏网之鱼",
+    "rules": [
+      {
+        "ip_is_private": true,
+        "action": "bypass",
+        "outbound": "direct-out"
+      },
+      {
+        "clash_mode": "direct",
+        "action": "route",
+        "outbound": "direct-out"
+      },
+      {
+        "type": "logical",
+        "mode": "or",
+        "rules": [
+          {
+            "port": 853
+          },
+          {
+            "network": "udp",
+            "port": 443
+          }
+        ],
+        "action": "reject"
+      },
+      {
+        "clash_mode": "global",
+        "action": "route",
+        "outbound": "GLOBAL"
+      },
+      {
+        "action": "sniff"
+      },
+      {
+        "rule_set": [
+          "geosite-geolocation-cn",
+          "site_addition"
+        ],
+        "outbound": "direct-out"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [
+          {
+            "rule_set": "geoip-cn"
+          },
+          {
+            "rule_set": "geosite-geolocation-!cn",
+            "invert": true
+          }
+        ],
+        "outbound": "direct-out"
+      }
+    ],
+    "rule_set": [
+      {
+        "type": "remote",
+        "tag": [
+          "geosite-geolocation-cn",
+          "geosite-geolocation-!cn"
+        ],
+        "url": "https://testingcf.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/{tag}.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geoip-cn",
+        "url": "https://testingcf.jsdelivr.net/gh/SagerNet/sing-geoip@rule-set/geoip-cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": [
+          "site_addition",
+          "ip_addition"
+        ],
+        "url": "https://testingcf.jsdelivr.net/gh/coco-yan/proxy_ruleset@main/rule/{tag}.srs"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_dns": true,
+      "path": "/etc/sing-box/cache.db"
+    }
+  },
+  "services": [
+    {
+      "type": "api",
+      "listen": "0.0.0.0",
+      "listen_port": 9090,
+      "access_control_allow_private_network": false,
+      "dashboard": {
+        "enabled": true,
+        "path": "/etc/sing-box/dashboard",
+        "http_client": "rule-set-download"
+      }
+    }
+  ]
+}
