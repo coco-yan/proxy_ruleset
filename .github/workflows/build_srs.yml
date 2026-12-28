@@ -20,10 +20,10 @@ jobs:
     steps:
       # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - name: "Checkout"
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: "Setup sing-box"
         env:
-          SING_BOX_DEB_URL: "https://github.com/SagerNet/sing-box/releases/download/v1.13.11/sing-box_1.13.11_linux_amd64.deb"
+          SING_BOX_DEB_URL: "https://github.com/SagerNet/sing-box/releases/download/v1.15.0-beta.6/sing-box_1.15.0-beta.6_linux_amd64.deb"
         run: |
             set -Eeuo pipefail
             wget -O sing-box.deb $SING_BOX_DEB_URL
